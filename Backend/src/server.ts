@@ -2,10 +2,13 @@
 import { createServer } from 'http';
 import { buildApp } from './app';
 import { env } from './config/env';
+import { connectDatabase, disconnectDatabase } from './config/db';
 import { logger } from './config/logger';
 import { initSockets } from './sockets';
 
 async function bootstrap(): Promise<void> {
+  await connectDatabase();
+
   const app = buildApp();
   const httpServer = createServer(app);
 
@@ -18,8 +21,10 @@ async function bootstrap(): Promise<void> {
   const shutdown = async (signal: string): Promise<void> => {
     logger.info(`${signal} received, shutting down gracefully`);
     httpServer.close(() => {
-      logger.info('HTTP server closed');
-      process.exit(0);
+      void disconnectDatabase().finally(() => {
+        logger.info('HTTP server closed');
+        process.exit(0);
+      });
     });
     setTimeout(() => {
       logger.error('Forced shutdown after timeout');

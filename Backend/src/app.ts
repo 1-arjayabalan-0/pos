@@ -31,13 +31,13 @@ export function buildApp(): Application {
   app.use(morgan('combined', { stream: httpLogStream }));
 
   app.get('/', (_req: Request, res: Response) => {
-    res.json({ success: true, message: 'RestoreIndiaService API running', version: 'v1' });
+    res.json({ success: true, message: 'POS Backend API running', version: 'v1' });
   });
 
   app.use('/api/v1', v1Router);
 
-  // Serve uploaded images/documents as static files
-  // Access via: http://localhost:PORT/uploads/listings/filename.jpg
+  // Serve uploaded files as static files
+  // Access via: http://localhost:PORT/uploads/filename.jpg
   // Override helmet's same-origin CORP so browsers on other ports can load images
   app.use('/uploads', (_req, res, next) => {
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');

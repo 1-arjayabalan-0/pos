@@ -1,14 +1,20 @@
-import { PrismaClient } from '@prisma/client';
+import knex, { Knex } from 'knex';
 import { env } from './env';
+import { buildKnexConnectionConfig } from './dbEnv';
 import { logger } from './logger';
 
-export const prisma = new PrismaClient({
-  log: env.NODE_ENV === 'development' ? ['query', 'warn', 'error'] : ['warn', 'error'],
+export const db = knex({
+  client: 'mssql',
+  connection: buildKnexConnectionConfig(env) as unknown as Knex.MsSqlConnectionConfig,
+  pool: {
+    min: 0,
+    max: 10,
+  },
 });
 
 export async function connectDatabase(): Promise<void> {
   try {
-    await prisma.$connect();
+    await db.raw('SELECT 1 AS ok');
     logger.info('Database connected');
   } catch (err) {
     logger.error('Database connection failed', err);
@@ -17,6 +23,6 @@ export async function connectDatabase(): Promise<void> {
 }
 
 export async function disconnectDatabase(): Promise<void> {
-  await prisma.$disconnect();
+  await db.destroy();
   logger.info('Database disconnected');
 }

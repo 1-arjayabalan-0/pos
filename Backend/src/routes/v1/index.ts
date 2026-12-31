@@ -1,10 +1,8 @@
 import { Router } from 'express';
-
-import commonRoutes from './Common/common.routes';
+import itemRoutes from './Item/item.routes';
 
 const v1Router = Router();
-// Common routes
-v1Router.use('/common', commonRoutes);
 
+v1Router.use('/items', itemRoutes);
 
 export default v1Router;
